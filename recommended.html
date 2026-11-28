@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Recommended for you{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3">Recommended for you</h1>
+  <p class="text-muted">Eligible opportunities first (qualification, experience and deadline are checked), ranked by match score. {{ eligible_total }} eligible, {{ ineligible_total }} not eligible.</p>
+  <div class="btn-group mb-3" role="group" aria-label="Type filter">
+    <a class="btn btn-sm {% if not kind %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'recommended' %}">All</a>
+    <a class="btn btn-sm {% if kind == 'internship' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'recommended' %}?kind=internship">Internships</a>
+    <a class="btn btn-sm {% if kind == 'job' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'recommended' %}?kind=job">Jobs</a>
+  </div>
+  {% if skill_count == 0 %}<div class="alert alert-warning">You have not added any skills yet, so every match is 0%. <a href="{% url 'student_profile' %}">Add skills</a></div>{% endif %}
+  {% if eligible %}
+    <div class="row g-3">{% for opp, m in eligible %}<div class="col-md-6 col-lg-4">{% include "_card.html" with opp=opp m=m %}</div>{% endfor %}</div>
+  {% else %}<div class="alert alert-info">No eligible open listings right now.</div>{% endif %}
+  {% if ineligible %}
+    <h2 class="h5 mt-5">Not eligible (shown so you know why)</h2>
+    <div class="row g-3">{% for opp, m in ineligible %}<div class="col-md-6 col-lg-4">{% include "_card.html" with opp=opp m=m %}</div>{% endfor %}</div>
+  {% endif %}
+</div>
+{% endblock %}

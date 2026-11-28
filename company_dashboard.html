@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Company dashboard{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-3">
+    <div><h1 class="h3 mb-0">{{ company.name }}</h1>
+      <span class="badge text-bg-{% if company.verification_status == 'verified' %}success{% elif company.verification_status == 'pending' %}warning{% else %}danger{% endif %}">{{ company.get_verification_status_display }}</span></div>
+    <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'company_profile' %}">Company profile</a><a class="btn btn-primary" href="{% url 'post_opportunity' %}">Post opportunity</a></div>
+  </div>
+  {% if company.verification_status == 'pending' %}<div class="alert alert-warning">Your company is awaiting admin verification. You can prepare listings, but they only go live after verification and approval.</div>{% endif %}
+  {% if company.verification_status == 'rejected' or company.verification_status == 'suspended' %}<div class="alert alert-danger">Your company is {{ company.get_verification_status_display|lower }}.{% if company.verification_note %} Reason: {{ company.verification_note }}{% endif %}</div>{% endif %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ rows|length }}</div><div class="text-muted">Listings</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ pending_total }}</div><div class="text-muted">Awaiting review</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ applicant_total }}</div><div class="text-muted">Applications received</div></div></div></div>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Deadline</th><th>Applicants</th><th></th></tr></thead>
+    <tbody>{% for o in rows %}
+      <tr><td><a href="{% url 'opportunity_detail' o.pk %}">{{ o.title }}</a>{% if o.status == 'rejected' and o.rejection_reason %}<div class="small text-danger">Rejected: {{ o.rejection_reason }}</div>{% endif %}</td>
+        <td>{{ o.get_kind_display }}</td>
+        <td><span class="badge text-bg-{% if o.status == 'approved' %}success{% elif o.status == 'pending' %}warning{% else %}secondary{% endif %}">{{ o.get_status_display }}</span></td>
+        <td>{{ o.deadline|date:"d M Y" }}</td><td>{{ o.app_count }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'applicants' o.pk %}">Applicants</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'edit_opportunity' o.pk %}">Edit</a>
+          {% if o.status == 'approved' or o.status == 'pending' %}<form method="post" action="{% url 'close_opportunity' o.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Close</button></form>{% endif %}
+        </td></tr>
+    {% empty %}<tr><td colspan="6" class="text-muted">No listings yet. <a href="{% url 'post_opportunity' %}">Post your first opportunity</a>.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

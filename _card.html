@@ -1,0 +1,26 @@
+<div class="card h-100 shadow-sm opp-card">
+  <div class="card-body d-flex flex-column">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <span class="badge text-bg-light border">{{ opp.get_kind_display }}</span>
+      {% if m %}
+        {% if m.eligible %}<span class="badge text-bg-{{ m.band }}">{{ m.percent }}% skill match</span>
+        {% else %}<span class="badge text-bg-dark">Not eligible</span>{% endif %}
+      {% endif %}
+    </div>
+    <h5 class="mt-2 mb-1"><a href="{% url 'opportunity_detail' opp.pk %}" class="text-decoration-none">{{ opp.title }}</a></h5>
+    <div class="mb-2"><span class="text-muted">{{ opp.company_name }}</span> {% include "_badges.html" %}</div>
+    <div class="small text-muted mb-2">
+      {{ opp.get_work_mode_display }}{% if opp.location %} &middot; {{ opp.location }}{% endif %}
+      &middot; {{ opp.pay_display }}
+      {% if opp.duration_months %}&middot; {{ opp.duration_months }} month(s){% endif %}
+    </div>
+    <div class="mb-2">
+      {% for skill in opp.required_skills.all|slice:":8" %}<span class="chip{% if m and skill.slug in m.matched_slugs %} have{% endif %}">{{ skill.name }}</span>{% endfor %}
+    </div>
+    {% if m and not m.eligible %}<div class="small text-danger mb-2">{{ m.blockers.0 }}</div>{% endif %}
+    <div class="mt-auto d-flex justify-content-between align-items-center small">
+      <span class="{% if opp.days_left <= 3 %}text-danger{% else %}text-muted{% endif %}">{{ opp.experience_display }} &middot; closes {{ opp.deadline|date:"d M Y" }}</span>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'opportunity_detail' opp.pk %}">View</a>
+    </div>
+  </div>
+</div>

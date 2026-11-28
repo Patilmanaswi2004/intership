@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Company profile{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width:700px">
+  <h1 class="h3">Company profile</h1>
+  <div class="alert alert-info small">Changing the company <strong>name</strong> or <strong>website</strong> of a verified company sends it back to verification and pauses its live listings.</div>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form method="post" novalidate>{% csrf_token %}{% include "_form.html" %}<button class="btn btn-primary" type="submit">Save</button> <a class="btn btn-link" href="{% url 'company_dashboard' %}">Back</a></form>
+  </div></div>
+</div>
+{% endblock %}

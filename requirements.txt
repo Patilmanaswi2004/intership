@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+gunicorn>=22.0
+whitenoise>=6.6
+PyMySQL>=1.1
+# PostgreSQL / Supabase (DB_ENGINE=postgres)
+psycopg[binary]>=3.1

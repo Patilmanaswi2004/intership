@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Skill gap analysis{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width:900px">
+  <h1 class="h3">Skill gap analysis</h1>
+  <p class="text-muted">Based on the {{ gap.considered }} best-matching open listings you are <strong>eligible</strong> for. This shows how often a skill you lack is requested - it is a guide, not a guarantee of selection.</p>
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+    <strong>Your skills:</strong>
+    {% for s in skills %}<span class="chip have">{{ s.name }}</span>{% empty %}<span class="text-muted">none yet - <a href="{% url 'student_profile' %}">add skills</a></span>{% endfor %}
+  </div></div>
+  {% if gap.considered == 0 %}
+    <div class="alert alert-info">No eligible open listings to analyse yet.</div>
+  {% elif gap.rows %}
+    <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>Missing skill</th><th>Requested in</th><th>Example listings</th></tr></thead>
+      <tbody>{% for r in gap.rows %}
+        <tr><td><span class="chip miss">{{ r.skill }}</span></td>
+          <td>{{ r.count }} of {{ gap.considered }} ({{ r.share }}%)</td>
+          <td>{% for o in r.examples %}<a href="{% url 'opportunity_detail' o.pk %}">{{ o.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+      {% endfor %}</tbody></table></div></div>
+    <p class="small text-muted mt-2">Learning the top one or two skills will raise your match on the most listings. {{ gap.perfect }} listing(s) already match 100% of required skills.</p>
+  {% else %}
+    <div class="alert alert-success">You already have every skill requested by the {{ gap.considered }} eligible listings analysed.</div>
+  {% endif %}
+</div>
+{% endblock %}

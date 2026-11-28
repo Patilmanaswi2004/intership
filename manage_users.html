@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3 mb-3">Users</h1>
+  {% include "_manage_nav.html" %}
+  <form method="get" class="d-flex gap-2 mb-3" style="max-width:420px"><input class="form-control form-control-sm" type="text" name="q" value="{{ q }}" maxlength="100" placeholder="Search name or email"><button class="btn btn-sm btn-outline-primary" type="submit">Search</button></form>
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Active</th><th></th></tr></thead>
+    <tbody>{% for u, role in rows %}
+      <tr><td>{{ u.first_name|default:"-" }}</td><td>{{ u.email|default:u.username }}</td><td>{{ role }}</td><td>{{ u.date_joined|date:"d M Y" }}</td>
+        <td>{% if u.is_active %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-danger">No</span>{% endif %}</td>
+        <td class="text-end"><form method="post" action="{% url 'manage_user_toggle' u.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td></tr>
+    {% endfor %}</tbody></table></div></div>
+  {% include "_pager.html" %}
+</div>
+{% endblock %}

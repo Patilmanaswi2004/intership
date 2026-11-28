@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Verify companies{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3 mb-3">Companies</h1>
+  {% include "_manage_nav.html" %}
+  <div class="btn-group mb-3">
+    <a class="btn btn-sm {% if status == 'pending' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=pending">Pending</a>
+    <a class="btn btn-sm {% if status == 'verified' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=verified">Verified</a>
+    <a class="btn btn-sm {% if status == 'rejected' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=rejected">Rejected</a>
+    <a class="btn btn-sm {% if status == 'suspended' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=suspended">Suspended</a>
+    <a class="btn btn-sm {% if status == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=all">All</a>
+  </div>
+  <div class="alert alert-secondary small">Verification badge means YOU checked it. Look at: does the email domain match the website? Is the company findable independently? Does it ask students for money?</div>
+  {% for r in rows %}
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <div>
+        <div class="h5 mb-0">{{ r.company.name }} <span class="badge text-bg-secondary">{{ r.company.get_verification_status_display }}</span></div>
+        <div class="small text-muted">Contact: {{ r.company.user.first_name }} &middot; {{ r.company.user.email }} &middot; {{ r.company.phone|default:"no phone" }} &middot; {{ r.company.location|default:"no location" }}</div>
+        <div class="small">Website: {% if r.company.website %}<a href="{{ r.company.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ r.company.website }}</a>{% else %}<span class="text-danger">none</span>{% endif %}</div>
+        <div class="small mt-1">
+          {% if r.free_mail %}<span class="badge text-bg-warning">Personal email domain ({{ r.email_domain }})</span>{% endif %}
+          {% if r.domain_match %}<span class="badge text-bg-success">Email domain matches website</span>{% elif r.site_domain %}<span class="badge text-bg-warning">Email domain differs from website</span>{% endif %}
+          <span class="badge text-bg-light border">{{ r.company.opp_count }} listing(s)</span>
+        </div>
+        <div class="small text-muted mt-2">{{ r.company.description|truncatechars:300 }}</div>
+        {% if r.company.verification_note %}<div class="small mt-1">Note: {{ r.company.verification_note }}</div>{% endif %}
+      </div>
+      <form method="post" action="{% url 'manage_company_action' r.company.pk %}" class="d-flex flex-column gap-2" style="min-width:260px">{% csrf_token %}
+        <input class="form-control form-control-sm" type="text" name="note" maxlength="300" placeholder="Reason / note (required to reject or suspend)">
+        <div class="d-flex flex-wrap gap-1">
+          <button class="btn btn-sm btn-success" name="action" value="verify" type="submit">Verify</button>
+          <button class="btn btn-sm btn-outline-danger" name="action" value="reject" type="submit">Reject</button>
+          <button class="btn btn-sm btn-outline-dark" name="action" value="suspend" type="submit">Suspend</button>
+          <button class="btn btn-sm btn-outline-secondary" name="action" value="reset" type="submit">Reset to pending</button>
+        </div>
+      </form>
+    </div>
+  </div></div>
+  {% empty %}<div class="alert alert-info">No companies in this view.</div>{% endfor %}
+</div>
+{% endblock %}

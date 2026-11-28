@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My applications{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width:900px">
+  <h1 class="h3 mb-3">My applications</h1>
+  {% for a in rows %}
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <div>
+        <a class="h5 text-decoration-none" href="{% url 'opportunity_detail' a.opportunity.pk %}">{{ a.opportunity.title }}</a>
+        <div class="text-muted">{{ a.opportunity.company_name }} {% if a.is_tracking_only %}<span class="badge text-bg-info">Tracked (applied externally)</span>{% endif %}</div>
+        <div class="small text-muted">Applied {{ a.created_at|date:"d M Y" }}</div>
+      </div>
+      <div><span class="badge fs-6 text-bg-{{ a.badge_class }}">{{ a.status_label }}</span></div>
+    </div>
+    <div class="timeline mt-3 small">
+      {% for e in a.events.all %}<div class="ev"><strong>{{ e.status_label }}</strong> <span class="text-muted">&middot; {{ e.created_at|date:"d M Y, H:i" }}{% if e.note %} &middot; {{ e.note }}{% endif %}</span></div>{% endfor %}
+    </div>
+    {% if a.cover_note %}<div class="small mt-2"><strong>Your note:</strong> {{ a.cover_note }}</div>{% endif %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      {% if a.is_tracking_only and a.status != 'withdrawn' %}
+        <form method="post" action="{% url 'update_tracking_status' a.pk %}" class="d-flex gap-2">{% csrf_token %}
+          <select name="status" class="form-select form-select-sm" aria-label="Status">{% for value, label in track_statuses %}<option value="{{ value }}"{% if value == a.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <button class="btn btn-sm btn-outline-primary" type="submit">Update</button></form>
+      {% endif %}
+      {% if a.status == 'applied' or a.status == 'under_review' or a.status == 'shortlisted' %}
+        <form method="post" action="{% url 'withdraw_application' a.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button></form>
+      {% endif %}
+    </div>
+  </div></div>
+  {% empty %}
+  <div class="alert alert-info">You have no applications yet. <a href="{% url 'recommended' %}">See recommended opportunities</a>.</div>
+  {% endfor %}
+</div>
+{% endblock %}

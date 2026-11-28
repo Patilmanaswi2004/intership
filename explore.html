@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if kind == 'internship' %}Internships{% elif kind == 'job' %}Fresher jobs{% else %}Explore opportunities{% endif %}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3 mb-3">{% if kind == 'internship' %}Internships{% elif kind == 'job' %}Entry-level jobs{% else %}Explore opportunities{% endif %}</h1>
+  <form method="get" class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-4">{{ form.q }}</div>
+      <div class="col-md-3">{{ form.location }}</div>
+      <div class="col-md-3">{{ form.skill }}</div>
+      <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Search</button></div>
+      {% if not kind %}<div class="col-md-3">{{ form.kind }}</div>{% endif %}
+      <div class="col-md-3">{{ form.category }}</div>
+      <div class="col-md-3">{{ form.work_mode }}</div>
+      <div class="col-md-3">{{ form.qualification }}</div>
+      <div class="col-md-3">{{ form.min_pay }}</div>
+      <div class="col-md-3">{{ form.sort }}</div>
+      <div class="col-md-4 d-flex align-items-center"><div class="form-check">{{ form.fresher_only }}<label class="form-check-label" for="{{ form.fresher_only.id_for_label }}">{{ form.fresher_only.label }}</label></div></div>
+      <div class="col-md-2 d-grid"><a class="btn btn-outline-secondary" href="{{ request.path }}">Reset</a></div>
+    </div>
+    {% if form.errors %}<div class="text-danger small mt-2">Some filters were invalid and were ignored.</div>{% endif %}
+    {% if not is_student_user %}<div class="form-text mt-2">Sorting by best match works for logged-in students with a profile.</div>{% endif %}
+  </div></form>
+
+  <div class="mb-3 text-muted">{{ total }} result{{ total|pluralize }}</div>
+  {% if items %}
+  <div class="row g-3">
+    {% for opp, m in items %}<div class="col-md-6 col-lg-4">{% include "_card.html" with opp=opp m=m %}</div>{% endfor %}
+  </div>
+  {% include "_pager.html" %}
+  {% else %}
+  <div class="alert alert-info">No opportunities match these filters. Try removing a filter.</div>
+  {% endif %}
+</div>
+{% endblock %}

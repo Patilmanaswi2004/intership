@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-3">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <h1 class="display-5 fw-bold">Stop applying blindly. Find opportunities you actually qualify for.</h1>
+        <p class="lead">CareerBridge matches your skills and qualification against internships and fresher jobs, shows what you are missing, and tracks every application in one place.</p>
+        <form action="{% url 'explore' %}" method="get" class="row g-2 mt-3">
+          <div class="col-md-5"><input class="form-control form-control-lg" type="text" name="q" maxlength="100" placeholder="Skill, role or company (e.g. Python)" aria-label="Search"></div>
+          <div class="col-md-4"><input class="form-control form-control-lg" type="text" name="location" maxlength="100" placeholder="City (e.g. Bengaluru)" aria-label="Location"></div>
+          <div class="col-md-3 d-grid"><button class="btn btn-warning btn-lg" type="submit">Search</button></div>
+        </form>
+        <div class="mt-3 small">
+          <a class="link-light" href="{% url 'explore' %}?work_mode=remote">Remote</a> &middot;
+          <a class="link-light" href="{% url 'explore' %}?fresher_only=on">Freshers welcome</a> &middot;
+          <a class="link-light" href="{% url 'internships' %}">Internships</a> &middot;
+          <a class="link-light" href="{% url 'jobs' %}">Jobs</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container my-4">
+  <div class="row g-3 text-center">
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ total_open }}</div><div class="text-muted">Open listings</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ total_internships }}</div><div class="text-muted">Internships</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ total_jobs }}</div><div class="text-muted">Fresher jobs</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ total_companies }}</div><div class="text-muted">Verified companies</div></div></div></div>
+  </div>
+
+  {% if category_rows %}
+  <h2 class="h4 mt-5 mb-3">Browse by category</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for code, label, n in category_rows %}<a class="btn btn-outline-primary btn-sm" href="{% url 'explore' %}?category={{ code }}">{{ label }} ({{ n }})</a>{% endfor %}
+  </div>
+  {% endif %}
+
+  <h2 class="h4 mt-5 mb-3">Latest opportunities</h2>
+  {% if featured %}
+  <div class="row g-3">
+    {% for opp in featured %}<div class="col-md-6 col-lg-4">{% include "_card.html" with opp=opp m=None %}</div>{% endfor %}
+  </div>
+  <div class="mt-3"><a href="{% url 'explore' %}">See all opportunities &rarr;</a></div>
+  {% else %}
+  <div class="alert alert-info">No open listings yet. Companies can <a href="{% url 'register_company' %}">register</a> and post opportunities after verification.</div>
+  {% endif %}
+
+  <h2 class="h4 mt-5 mb-3">How it works</h2>
+  <div class="row g-3">
+    <div class="col-md-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h3 class="h6">1. Build your profile</h3><p class="mb-0 text-muted">Add qualification, skills, location and your resume.</p></div></div></div>
+    <div class="col-md-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h3 class="h6">2. See what you qualify for</h3><p class="mb-0 text-muted">Eligibility is checked first, skill match second. No false hope.</p></div></div></div>
+    <div class="col-md-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h3 class="h6">3. Close your skill gap</h3><p class="mb-0 text-muted">See which missing skills appear most in the roles that fit you.</p></div></div></div>
+    <div class="col-md-3"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h3 class="h6">4. Apply and track</h3><p class="mb-0 text-muted">Applied, under review, shortlisted, selected - all in one dashboard.</p></div></div></div>
+  </div>
+  {% if not user.is_authenticated %}
+  <div class="text-center mt-5"><a class="btn btn-primary btn-lg" href="{% url 'register_student' %}">Create your student profile</a></div>
+  {% endif %}
+</div>
+{% endblock %}

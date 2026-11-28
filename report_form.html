@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Report listing{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:640px">
+  <h1 class="h3">Report a listing</h1>
+  <p class="text-muted">{{ opp.title }} &middot; {{ opp.company_name }}</p>
+  <form method="post" novalidate>{% csrf_token %}{% include "_form.html" %}
+    <button class="btn btn-danger" type="submit">Submit report</button>
+    <a class="btn btn-link" href="{% url 'opportunity_detail' opp.pk %}">Cancel</a></form>
+</div>
+{% endblock %}

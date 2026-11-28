@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Admin panel{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3 mb-3">Admin panel</h1>
+  {% include "_manage_nav.html" %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ stats.students }}</div><div class="text-muted">Students</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ stats.companies }}</div><div class="text-muted">Companies ({{ stats.companies_pending }} pending)</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ stats.active_listings }}</div><div class="text-muted">Active listings ({{ stats.internships }} internships, {{ stats.jobs }} jobs)</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ stats.applications }}</div><div class="text-muted">Applications</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm border-warning"><div class="card-body"><div class="num">{{ stats.pending }}</div><div class="text-muted">Listings awaiting approval</div><a href="{% url 'manage_opportunities' %}">Review</a></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm border-danger"><div class="card-body"><div class="num">{{ stats.reports_open }}</div><div class="text-muted">Open reports</div><a href="{% url 'manage_reports' %}">Review</a></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ stats.expired_unflagged }}</div><div class="text-muted">Past-deadline listings still marked approved</div>
+      <form method="post" action="{% url 'manage_expire' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary mt-1" type="submit">Mark expired</button></form></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="text-muted mb-1">Add external / curated listings</div><a class="btn btn-sm btn-outline-primary" href="{{ admin_url }}careers/opportunity/add/">Django admin</a></div></div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><h2 class="h6">Most requested skills (demand)</h2>{% for s in top_demand %}<span class="chip">{{ s.name }} &times; {{ s.n }}</span>{% empty %}<span class="text-muted">No data yet.</span>{% endfor %}</div></div></div>
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><h2 class="h6">Most common student skills (supply)</h2>{% for s in top_supply %}<span class="chip have">{{ s.name }} &times; {{ s.n }}</span>{% empty %}<span class="text-muted">No data yet.</span>{% endfor %}</div></div></div>
+  </div>
+</div>
+{% endblock %}

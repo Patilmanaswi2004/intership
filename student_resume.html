@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My resume{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width:760px">
+  <h1 class="h3">My resume</h1>
+  <p class="text-muted">PDF, DOC or DOCX, up to 2 MB. Companies can download your active resume only after you apply to them.</p>
+  <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "_form.html" %}
+      <button class="btn btn-primary" type="submit">Upload</button></form>
+  </div></div>
+  <h2 class="h5">Uploaded files</h2>
+  {% for r in resumes %}
+    <div class="card border-0 shadow-sm mb-2"><div class="card-body py-2 d-flex justify-content-between align-items-center">
+      <div>{{ r.original_name }} <span class="text-muted small">&middot; {{ r.uploaded_at|date:"d M Y" }} &middot; {{ r.size|filesizeformat }}</span> {% if r.is_active %}<span class="badge text-bg-success">Active</span>{% endif %}</div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'resume_download' r.pk %}">Download</a>
+        <form method="post" action="{% url 'student_resume_delete' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+      </div></div></div>
+  {% empty %}<div class="text-muted">No resume uploaded yet.</div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ opp.title }} at {{ opp.company_name }}{% endblock %}
+{% block meta_description %}{{ opp.title }} at {{ opp.company_name }} - {{ opp.get_kind_display }}, {{ opp.get_work_mode_display }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  {% if opp.is_demo %}<div class="alert alert-warning"><strong>Demonstration listing.</strong> This is sample data to show how CareerBridge works. It is <strong>not a real vacancy</strong>.</div>{% endif %}
+  {% if opp.status != 'approved' %}<div class="alert alert-secondary">This listing is <strong>{{ opp.get_status_display }}</strong> and is only visible to its owner and admins.{% if opp.rejection_reason %} Reason: {{ opp.rejection_reason }}{% endif %}</div>
+  {% elif opp.is_expired %}<div class="alert alert-secondary">The application deadline for this listing has passed.</div>{% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm"><div class="card-body p-4">
+        <span class="badge text-bg-light border">{{ opp.get_kind_display }}</span>
+        <span class="badge text-bg-light border">{{ opp.get_category_display }}</span>
+        <h1 class="h3 mt-2">{{ opp.title }}</h1>
+        <div class="mb-3"><span class="fs-6">{{ opp.company_name }}</span> {% include "_badges.html" %}</div>
+        <dl class="row small mb-4">
+          <dt class="col-sm-3">Work mode</dt><dd class="col-sm-9">{{ opp.get_work_mode_display }}{% if opp.location %} &middot; {{ opp.location }}{% endif %}</dd>
+          <dt class="col-sm-3">Pay</dt><dd class="col-sm-9">{{ opp.pay_display }}</dd>
+          {% if opp.duration_months %}<dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ opp.duration_months }} month(s)</dd>{% endif %}
+          <dt class="col-sm-3">Experience</dt><dd class="col-sm-9">{{ opp.experience_display }}</dd>
+          <dt class="col-sm-3">Eligible qualifications</dt><dd class="col-sm-9">{{ opp.allowed_labels|join:", " }}</dd>
+          <dt class="col-sm-3">Openings</dt><dd class="col-sm-9">{{ opp.openings }}</dd>
+          <dt class="col-sm-3">Apply by</dt><dd class="col-sm-9">{{ opp.deadline|date:"d M Y" }}</dd>
+        </dl>
+        <h2 class="h5">About the role</h2>
+        <div>{{ opp.description|linebreaks }}</div>
+        {% if opp.responsibilities %}<h2 class="h5 mt-4">Responsibilities</h2><div>{{ opp.responsibilities|linebreaks }}</div>{% endif %}
+        <h2 class="h5 mt-4">Required skills</h2>
+        <div>{% for skill in opp.required_skills.all %}<span class="chip{% if match %}{% if skill.slug in match.matched_slugs %} have{% else %} miss{% endif %}{% endif %}">{{ skill.name }}</span>{% empty %}<span class="text-muted">None listed.</span>{% endfor %}</div>
+        {% if opp.company and opp.company.description %}<h2 class="h5 mt-4">About {{ opp.company.name }}</h2><div class="text-muted">{{ opp.company.description|linebreaks }}</div>
+          {% if opp.company.website and opp.badge != 'demo' %}<a href="{{ opp.company.website }}" rel="noopener noreferrer nofollow" target="_blank">Company website</a>{% endif %}{% endif %}
+      </div></div>
+    </div>
+
+    <div class="col-lg-4">
+      {% if match %}
+      <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6">Your match</h2>
+        <div class="display-6 fw-bold text-{{ match.band }}">{{ match.percent }}%</div>
+        <div class="text-muted small mb-2">skill match ({{ match.matched|length }} of {{ opp.required_skills.all|length }} required skills)</div>
+        {% if match.eligible %}<span class="badge text-bg-success">You meet the mandatory requirements</span>
+        {% else %}<span class="badge text-bg-danger">Not eligible</span>
+          <ul class="small text-danger mt-2 mb-0">{% for b in match.blockers %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+        {% if match.missing %}<div class="mt-3 small"><strong>Missing skills</strong><br>{% for s in match.missing %}<span class="chip miss">{{ s }}</span>{% endfor %}</div>{% endif %}
+        {% if match.notes %}<ul class="small text-muted mt-2 mb-0">{% for n in match.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+        <hr>
+        <div class="small text-muted">Overall score {{ match.total }} / 100 = 60% skills ({{ match.skill_score|floatformat:0 }}) + 20% qualification ({{ match.qual_score|floatformat:0 }}) + 10% location ({{ match.loc_score|floatformat:0 }}) + 10% experience ({{ match.exp_score|floatformat:0 }}).</div>
+      </div></div>
+      {% endif %}
+
+      <div class="card border-0 shadow-sm"><div class="card-body d-grid gap-2">
+        {% if is_owner %}
+          <a class="btn btn-primary" href="{% url 'applicants' opp.pk %}">View applicants</a>
+          <a class="btn btn-outline-primary" href="{% url 'edit_opportunity' opp.pk %}">Edit listing</a>
+        {% elif opp.status == 'approved' and not opp.is_expired %}
+          {% if opp.source_type == 'external' %}
+            <a class="btn btn-primary" href="{{ opp.external_url }}" target="_blank" rel="noopener noreferrer nofollow">Apply on the company site</a>
+            <div class="small text-muted">You will leave CareerBridge. Never pay money to apply.</div>
+            {% if is_student_user and not application %}
+              <form method="post" action="{% url 'track_external' opp.pk %}">{% csrf_token %}<button class="btn btn-outline-primary w-100" type="submit">I applied - track it</button></form>
+            {% endif %}
+          {% elif is_student_user %}
+            {% if application %}
+              <div>Status: <span class="badge text-bg-{{ application.badge_class }}">{{ application.status_label }}</span></div>
+              <a class="btn btn-outline-primary" href="{% url 'applications' %}">Open my applications</a>
+            {% elif match.eligible and has_resume %}
+              <a class="btn btn-primary" href="{% url 'apply' opp.pk %}">Apply now</a>
+            {% elif not match.eligible %}
+              <button class="btn btn-secondary" type="button" disabled>Not eligible to apply</button>
+            {% else %}
+              <a class="btn btn-warning" href="{% url 'student_resume' %}">Upload your resume to apply</a>
+            {% endif %}
+          {% elif user.is_authenticated %}
+            <div class="small text-muted">Only student accounts can apply.</div>
+          {% else %}
+            <a class="btn btn-primary" href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to apply</a>
+            <a class="btn btn-outline-primary" href="{% url 'register_student' %}">Create student account</a>
+          {% endif %}
+          {% if is_student_user %}
+            <form method="post" action="{% url 'toggle_save' opp.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary w-100" type="submit">{% if saved %}Remove from saved{% else %}Save for later{% endif %}</button></form>
+          {% endif %}
+        {% endif %}
+        {% if user.is_authenticated and not is_owner and opp.status == 'approved' %}
+          <a class="small text-danger text-center" href="{% url 'report_opportunity' opp.pk %}">Report this listing</a>
+        {% endif %}
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

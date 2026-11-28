@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Saved opportunities{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3 mb-3">Saved opportunities</h1>
+  {% if items %}<div class="row g-3">{% for opp, m in items %}<div class="col-md-6 col-lg-4">{% include "_card.html" with opp=opp m=m %}</div>{% endfor %}</div>
+  {% else %}<div class="alert alert-info">Nothing saved yet. Use "Save for later" on any listing.</div>{% endif %}
+</div>
+{% endblock %}

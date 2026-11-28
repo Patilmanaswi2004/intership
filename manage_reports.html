@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Reported listings{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3 mb-3">Reported listings</h1>
+  {% include "_manage_nav.html" %}
+  {% for r in rows %}
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body d-flex justify-content-between flex-wrap gap-2">
+    <div>
+      <div class="h6 mb-0"><a href="{% url 'opportunity_detail' r.opportunity.pk %}">{{ r.opportunity.title }}</a> <span class="text-muted">- {{ r.opportunity.company_name }}</span></div>
+      <div class="small"><span class="badge text-bg-danger">{{ r.reason_label }}</span> reported by {{ r.reporter.email }} on {{ r.created_at|date:"d M Y" }}</div>
+      {% if r.details %}<div class="small mt-1">{{ r.details }}</div>{% endif %}
+    </div>
+    <form method="post" action="{% url 'manage_report_action' r.pk %}" class="d-flex flex-wrap gap-1 align-items-start">{% csrf_token %}
+      <button class="btn btn-sm btn-danger" name="action" value="takedown" type="submit">Take listing down</button>
+      <button class="btn btn-sm btn-outline-secondary" name="action" value="resolve" type="submit">Resolve</button>
+      <button class="btn btn-sm btn-outline-secondary" name="action" value="dismiss" type="submit">Dismiss</button>
+    </form>
+  </div></div>
+  {% empty %}<div class="alert alert-success">No open reports.</div>{% endfor %}
+</div>
+{% endblock %}

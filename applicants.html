@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Applicants: {{ opp.title }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <a href="{% url 'company_dashboard' %}">&larr; Dashboard</a>
+  <h1 class="h3 mt-2">Applicants for {{ opp.title }}</h1>
+  <div class="mb-3 small text-muted">Required skills: {% for s in opp.required_skills.all %}<span class="chip">{{ s.name }}</span>{% endfor %}</div>
+  <form method="get" class="mb-3 d-flex gap-2" style="max-width:320px">
+    <select name="status" class="form-select form-select-sm" aria-label="Filter by status"><option value="">All statuses</option>
+      {% for value, label in all_statuses %}<option value="{{ value }}"{% if value == status_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button></form>
+  {% for r in rows %}
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <div>
+        <div class="h5 mb-0">{{ r.app.student.first_name|default:r.app.student.email }}</div>
+        <div class="text-muted small">{{ r.app.student.email }}{% if r.profile %} &middot; {{ r.profile.get_qualification_display }}{% if r.profile.college %} &middot; {{ r.profile.college }}{% endif %}{% if r.profile.phone %} &middot; {{ r.profile.phone }}{% endif %}{% endif %}</div>
+        {% if r.profile %}<div class="small mt-1">Experience: {{ r.profile.experience_years }} year(s){% if r.profile.preferred_location %} &middot; prefers {{ r.profile.preferred_location }}{% endif %}</div>{% endif %}
+      </div>
+      <div class="text-end">
+        {% if r.match %}<span class="badge text-bg-{{ r.match.band }} fs-6">{{ r.match.percent }}% skill match</span>
+          {% if not r.match.eligible %}<div class="small text-danger">{{ r.match.blockers.0 }}</div>{% endif %}{% endif %}
+        <div class="mt-1"><span class="badge text-bg-{{ r.app.badge_class }}">{{ r.app.status_label }}</span></div>
+      </div>
+    </div>
+    {% if r.profile %}<div class="mt-2">{% for s in r.profile.skills.all %}<span class="chip{% if r.match and s.slug in r.match.matched_slugs %} have{% endif %}">{{ s.name }}</span>{% endfor %}</div>{% endif %}
+    {% if r.match and r.match.missing %}<div class="small text-muted">Missing: {{ r.match.missing|join:", " }}</div>{% endif %}
+    {% if r.app.cover_note %}<div class="mt-2 small"><strong>Note:</strong> {{ r.app.cover_note }}</div>{% endif %}
+    <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+      {% if r.app.resume %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'resume_download' r.app.resume.pk %}">Download resume</a>{% else %}<span class="small text-muted">Resume no longer available</span>{% endif %}
+      {% if r.app.status != 'withdrawn' %}
+      <form method="post" action="{% url 'company_application_status' r.app.pk %}" class="d-flex gap-2">{% csrf_token %}
+        <select name="status" class="form-select form-select-sm" aria-label="New status">{% for value, label in company_statuses %}<option value="{{ value }}"{% if value == r.app.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-primary" type="submit">Update status</button></form>
+      {% endif %}
+    </div>
+  </div></div>
+  {% empty %}<div class="alert alert-info">No applications{% if status_filter %} with this status{% endif %} yet.</div>{% endfor %}
+</div>
+{% endblock %}

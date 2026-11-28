@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Apply: {{ opp.title }}{% endblock %}
+{% block content %}
+<div class="container my-4" style="max-width:760px">
+  <h1 class="h3">Apply for {{ opp.title }}</h1>
+  <p class="text-muted">{{ opp.company_name }} {% include "_badges.html" %}</p>
+  {% if opp.is_demo %}<div class="alert alert-warning">Demonstration listing: applying only tests the workflow.</div>{% endif %}
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+    <div>Skill match: <strong>{{ match.percent }}%</strong>
+      {% if match.missing %}&middot; missing: {% for s in match.missing %}<span class="chip miss">{{ s }}</span>{% endfor %}{% endif %}</div>
+    <div class="mt-2">Resume to be sent:
+      {% if resume %}<strong>{{ resume.original_name }}</strong> (uploaded {{ resume.uploaded_at|date:"d M Y" }}) <a href="{% url 'student_resume' %}">change</a>
+      {% else %}<span class="text-danger">none uploaded</span> <a href="{% url 'student_resume' %}">upload now</a>{% endif %}</div>
+    <div class="small text-muted mt-2">The company will see your profile, skills, resume and note after you apply.</div>
+  </div></div>
+  {% if problems %}<div class="alert alert-danger"><strong>You cannot apply yet:</strong><ul class="mb-0">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}{% include "_form.html" %}
+    <button class="btn btn-primary" type="submit"{% if problems %} disabled{% endif %}>Submit application</button>
+    <a class="btn btn-link" href="{% url 'opportunity_detail' opp.pk %}">Back</a></form>
+</div>
+{% endblock %}

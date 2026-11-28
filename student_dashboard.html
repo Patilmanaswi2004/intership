@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h1 class="h3 mb-3">Welcome, {{ profile.display_name }}</h1>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ eligible_count }}</div><div class="text-muted">Opportunities you are eligible for</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ app_total }}</div><div class="text-muted">Applications</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ app_shortlisted }}</div><div class="text-muted">Shortlisted</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat shadow-sm"><div class="card-body"><div class="num">{{ saved_count }}</div><div class="text-muted">Saved</div></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">Top matches for you</h2><a href="{% url 'recommended' %}">See all</a></div>
+      {% if skill_count == 0 %}<div class="alert alert-warning">Add your skills to get meaningful recommendations. <a href="{% url 'student_profile' %}">Update profile</a></div>{% endif %}
+      {% if recommended %}
+        <div class="row g-3">{% for opp, m in recommended %}<div class="col-md-6">{% include "_card.html" with opp=opp m=m %}</div>{% endfor %}</div>
+      {% else %}<div class="alert alert-info">No eligible open listings right now. Check back soon or <a href="{% url 'explore' %}">explore everything</a>.</div>{% endif %}
+
+      <h2 class="h5 mt-4">Recent applications</h2>
+      {% for a in recent_applications %}
+        <div class="card border-0 shadow-sm mb-2"><div class="card-body py-2 d-flex justify-content-between align-items-center">
+          <div><a href="{% url 'opportunity_detail' a.opportunity.pk %}">{{ a.opportunity.title }}</a> <span class="text-muted">&middot; {{ a.opportunity.company_name }}</span></div>
+          <span class="badge text-bg-{{ a.badge_class }}">{{ a.status_label }}</span></div></div>
+      {% empty %}<div class="text-muted">You have not applied anywhere yet.</div>{% endfor %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6">Profile completion</h2>
+        <div class="progress mb-2" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ percent }}%">{{ percent }}%</div></div>
+        {% if todo %}<ul class="small mb-2">{% for t in todo %}<li>{{ t }}</li>{% endfor %}</ul><a class="btn btn-sm btn-outline-primary" href="{% url 'student_profile' %}">Complete profile</a>
+        {% else %}<div class="small text-success">Your profile is complete.</div>{% endif %}
+      </div></div>
+      <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6">Deadlines in the next 7 days (saved)</h2>
+        {% for s in deadlines %}<div class="small mb-1"><a href="{% url 'opportunity_detail' s.opportunity.pk %}">{{ s.opportunity.title }}</a> - {{ s.opportunity.deadline|date:"d M" }}</div>{% empty %}<div class="small text-muted">Nothing closing soon.</div>{% endfor %}
+      </div></div>
+      <div class="card border-0 shadow-sm"><div class="card-body">
+        <h2 class="h6">Quick links</h2>
+        <div class="d-grid gap-2">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'skill_gap' %}">Skill gap analysis</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'student_resume' %}">My resume</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'saved' %}">Saved opportunities</a>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
